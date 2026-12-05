@@ -1,0 +1,24 @@
+# Render Blueprint for the MS Cloud backend (FastAPI + MQTT workers + SQLite on a persistent disk).
+services:
+  - type: web
+    name: mscloud-api
+    runtime: docker
+    dockerContext: backend
+    dockerfilePath: backend/Dockerfile
+    plan: starter            # persistent disk is not available on the free plan
+    healthCheckPath: /health
+    disk:
+      name: mscloud-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false          # you type this in the Render dashboard
+      - key: MQTT_AUTO_CONNECT
+        value: "false"
+      - key: CORS_ORIGINS
+        value: https://YOUR-SITE.vercel.app
